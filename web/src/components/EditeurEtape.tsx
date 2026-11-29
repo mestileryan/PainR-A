@@ -1,6 +1,6 @@
 import {
   useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
-  type ClipboardEvent, type FocusEvent, type KeyboardEvent, type MouseEvent,
+  type ClipboardEvent, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode,
 } from "react"
 import { formatDuree, jetonDuree, lireDuree } from "../lib/durees"
 import { sansAccents } from "../lib/format"
@@ -120,11 +120,13 @@ interface Props {
   // Texte des autres étapes, pour proposer « le reste » d'un ingrédient déjà en partie utilisé.
   autresTextes: string[]
   onChange: (texte: string) => void
+  // Boutons ajoutés au bout de la barre d'outils (ex. monter / descendre l'étape).
+  actions?: ReactNode
   // Touche pressée hors de la liste des ingrédients (ex. Tab pour ajouter une étape).
   onToucheLibre?: (e: KeyboardEvent<HTMLDivElement>) => void
 }
 
-export default function EditeurEtape({ id, numero, texte, ingredients, autresTextes, onChange, onToucheLibre }: Props) {
+export default function EditeurEtape({ id, numero, texte, ingredients, autresTextes, onChange, actions, onToucheLibre }: Props) {
   const conteneur = useRef<HTMLDivElement>(null)
   const zone = useRef<HTMLDivElement>(null)
   const dernierePlage = useRef<Range | null>(null)
@@ -426,6 +428,7 @@ export default function EditeurEtape({ id, numero, texte, ingredients, autresTex
           className="flex h-11 items-center gap-1 rounded-lg border-0 bg-transparent px-2 text-sm font-semibold text-version">
           <IconeChrono taille={16} /> Durée
         </button>
+        {actions && <span className="ml-auto flex">{actions}</span>}
       </div>
 
       {ouvert?.type === "recherche" && (

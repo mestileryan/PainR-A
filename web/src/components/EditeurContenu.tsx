@@ -4,7 +4,7 @@ import { memeNom, problemesReferences, renommerReferences } from "../lib/referen
 import type { Etape, Ingredient } from "../lib/types"
 import EditeurEtape from "./EditeurEtape"
 import { TitreSection, classeChamp } from "./Commun"
-import { IconeCroix, IconePlus } from "./Icones"
+import { IconeCroix, IconeFleche, IconePlus } from "./Icones"
 
 // Édition des ingrédients et des étapes, partagée entre la création d'une
 // recette et la proposition (ou la retouche) d'un essai.
@@ -58,6 +58,8 @@ export function contenuDepuis(lignes: Lignes): { ingredients: Ingredient[]; etap
 
 const classeBoutonAjout =
   "flex h-11 items-center gap-1.5 self-start rounded-xl border-0 bg-transparent px-1 text-[15px] font-semibold text-seigle"
+const classeBoutonOrdre =
+  "flex h-11 w-11 items-center justify-center rounded-lg border-0 bg-transparent text-sourdine hover:text-encre disabled:opacity-30"
 const classeBoutonRetrait =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-0 bg-transparent text-sourdine hover:text-encre"
 
@@ -114,6 +116,16 @@ export default function EditeurContenu({ lignes, onChange }: { lignes: Lignes; o
     onChange({ ingredients: lignes.ingredients.map((l) => (l.cle === cle ? { ...l, [champ]: valeur } : l)), etapes })
   }
 
+  // Déplace une étape d'un cran (sens -1 : vers le haut) ; le curseur la suit.
+  function deplacerEtape(index: number, sens: -1 | 1) {
+    const cible = index + sens
+    if (cible < 0 || cible >= lignes.etapes.length) return
+    const etapes = [...lignes.etapes]
+    ;[etapes[index], etapes[cible]] = [etapes[cible], etapes[index]]
+    setAFocaliser(idEtape(etapes[cible].cle))
+    onChange({ ...lignes, etapes })
+  }
+
   const majEtape = (cle: number, texte: string) =>
     onChange({ ...lignes, etapes: lignes.etapes.map((l) => (l.cle === cle ? { ...l, texte } : l)) })
 
@@ -163,6 +175,7 @@ export default function EditeurContenu({ lignes, onChange }: { lignes: Lignes; o
         <p className="m-0 text-sm leading-snug text-sourdine">
           Tape <kbd className="font-mono text-encre">@</kbd> ou utilise les boutons pour insérer un ingrédient ou une
           durée. Touche un bloc pour en prendre une fraction ou le modifier ; Retour arrière l'efface en entier.
+          Les flèches ↑ ↓ (ou Alt+↑ / Alt+↓) changent l'ordre des étapes.
         </p>
         {lignes.etapes.map((ligne, i) => (
           <div key={ligne.cle} className="flex items-start gap-2">
@@ -176,7 +189,22 @@ export default function EditeurContenu({ lignes, onChange }: { lignes: Lignes; o
                   e.preventDefault()
                   ajouterEtape()
                 }
-              }} />
+                // Alt+↑ / Alt+↓ : déplacer l'étape.
+                if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+                  e.preventDefault()
+                  deplacerEtape(i, e.key === "ArrowUp" ? -1 : 1)
+                }
+              }}
+              actions={lignes.etapes.length > 1 && (
+                <>
+                  <button type="button" tabIndex={-1} aria-label={`Monter l'étape ${i + 1}`} disabled={i === 0}
+                    onMouseDown={(e) => e.preventDefault()} onClick={() => deplacerEtape(i, -1)}
+                    className={classeBoutonOrdre}><IconeFleche sens="haut" /></button>
+                  <button type="button" tabIndex={-1} aria-label={`Descendre l'étape ${i + 1}`} disabled={i === lignes.etapes.length - 1}
+                    onMouseDown={(e) => e.preventDefault()} onClick={() => deplacerEtape(i, 1)}
+                    className={classeBoutonOrdre}><IconeFleche sens="bas" /></button>
+                </>
+              )} />
             <button type="button" tabIndex={-1} aria-label={`Retirer l'étape ${i + 1}`} className={classeBoutonRetrait}
               onClick={() => onChange({ ...lignes, etapes: lignes.etapes.filter((l) => l.cle !== ligne.cle) })}>
               <IconeCroix />

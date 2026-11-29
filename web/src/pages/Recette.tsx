@@ -4,9 +4,9 @@ import CarteEnCours from "../components/CarteEnCours"
 import { demarrerFournee } from "../lib/fournees"
 import ChoixCoefficient from "../components/ChoixCoefficient"
 import {
-  Chargement, Erreur, LienRetour, Page, TitreSection, classeBoutonPointille, classeBoutonPrincipal, classeBoutonSecondaire,
+  Chargement, Erreur, LienRetour, Page, TitreSection, classeBoutonPointille, classeBoutonPrincipal,
 } from "../components/Commun"
-import { IconeCrayon, IconeEssai, IconeHorloge, IconeLecture, IconePhoto, IconeSuite } from "../components/Icones"
+import { IconeCrayon, IconeEssai, IconeHorloge, IconeLecture, IconePartage, IconePhoto, IconeSuite } from "../components/Icones"
 import TexteEtape from "../components/TexteEtape"
 import ListeFournees from "../components/ListeFournees"
 import NouvelleFournee from "../components/NouvelleFournee"
@@ -14,6 +14,8 @@ import { resumerDifferences } from "../lib/differences"
 import { dateCourte, lireCoefficient, nombre, pluriel, quantiteTexte } from "../lib/format"
 import { messageErreur, pb } from "../lib/pb"
 import type { Essai, Fournee, Recette as RecetteModele } from "../lib/types"
+
+const classeActionDiscrete = "flex h-11 items-center gap-1.5 text-sm font-medium text-sourdine hover:text-encre"
 
 interface Donnees {
   recette: RecetteModele
@@ -217,20 +219,18 @@ export default function Recette() {
       </section>
 
       {version && (
-        <div className="flex flex-col gap-2">
-          <Link to={`/recettes/${recette.id}/essais/nouveau`} className={classeBoutonSecondaire}>
-            <IconeEssai />
-            Faire un essai de modification
+        <nav aria-label="Faire évoluer la recette"
+          className="flex flex-wrap items-center justify-center gap-x-5 border-t border-trait pt-3">
+          <Link to={`/recettes/${recette.id}/essais/nouveau`} className={classeActionDiscrete}>
+            <IconeEssai taille={16} /> Faire un essai
           </Link>
-          <p className="m-0 text-center text-sm leading-snug text-sourdine">
-            La version {version.numero} reste en vigueur tant que l'essai n'est pas validé.
-          </p>
-          <Link to={`/recettes/${recette.id}/corriger`}
-            className="flex h-11 items-center justify-center gap-1.5 text-[15px] font-semibold text-seigle">
-            <IconeCrayon taille={18} />
-            Corriger la recette, sans nouvelle version
+          <Link to={`/recettes/${recette.id}/corriger`} className={classeActionDiscrete}>
+            <IconeCrayon taille={16} /> Corriger
           </Link>
-        </div>
+          <Link to={`/recettes/${recette.id}/export${coefficient !== 1 ? `?coef=${coefficient}` : ""}`} className={classeActionDiscrete}>
+            <IconePartage taille={16} /> Exporter
+          </Link>
+        </nav>
       )}
     </Page>
   )

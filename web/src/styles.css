@@ -36,6 +36,13 @@ body {
   font-family: var(--font-sans);
 }
 
+/* À l'impression : fond blanc, et rien que la fiche. */
+@media print {
+  body {
+    background: #ffffff;
+  }
+}
+
 /* Les champs restent à 16 px pour éviter le zoom automatique sur iPhone. */
 input,
 textarea,

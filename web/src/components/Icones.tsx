@@ -52,6 +52,15 @@ export const IconeCrayon = (p: Props) => (
 )
 export const IconeLecture = (p: Props) => <Icone {...p}><path d="M7 4.5v15l12-7.5z" /></Icone>
 export const IconePause = (p: Props) => <Icone {...p}><path d="M8 5v14M16 5v14" /></Icone>
+export const IconeFleche = ({ sens, ...p }: Props & { sens: "haut" | "bas" }) => (
+  <Icone {...p}>{sens === "haut" ? <path d="M12 19V5M6 11l6-6 6 6" /> : <path d="M12 5v14M6 13l6 6 6-6" />}</Icone>
+)
+export const IconePartage = (p: Props) => (
+  <Icone {...p}>
+    <path d="M12 3v12M7 8l5-5 5 5" />
+    <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+  </Icone>
+)
 export const IconeChrono = (p: Props) => (
   <Icone {...p}>
     <circle cx="12" cy="14" r="7" />

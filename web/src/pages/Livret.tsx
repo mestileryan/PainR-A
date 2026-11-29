@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
 import { Chargement, Erreur, Page, TitreSection, classeChamp } from "../components/Commun"
-import { IconeEssai, IconePlus, IconeSortie, IconeSuite } from "../components/Icones"
-import { dateCourte, pluriel, sansAccents } from "../lib/format"
+import { IconeEssai, IconePartage, IconePlus, IconeSortie, IconeSuite } from "../components/Icones"
+import { sauvegardeLivret, telecharger } from "../lib/export"
+import { aujourdhui, dateCourte, pluriel, sansAccents } from "../lib/format"
 import { messageErreur, pb } from "../lib/pb"
 import type { Essai, Fournee, Recette } from "../lib/types"
 import CarteEnCours from "../components/CarteEnCours"
@@ -11,6 +12,7 @@ export default function Livret() {
   const [recettes, setRecettes] = useState<Recette[] | null>(null)
   const [essaisEnCours, setEssaisEnCours] = useState<Essai[]>([])
   const [enCuisine, setEnCuisine] = useState<Fournee[]>([])
+  const [sauvegarde, setSauvegarde] = useState(false)
   const [recherche, setRecherche] = useState("")
   const [erreur, setErreur] = useState("")
 
@@ -150,6 +152,24 @@ export default function Livret() {
           )
         })}
       </ul>
+
+      {recettes !== null && recettes.length > 0 && (
+        <button type="button" disabled={sauvegarde}
+          onClick={async () => {
+            setSauvegarde(true)
+            try {
+              telecharger(`livret-painrd-${aujourdhui()}.json`, await sauvegardeLivret(), "application/json")
+            } catch (err) {
+              setErreur(messageErreur(err))
+            } finally {
+              setSauvegarde(false)
+            }
+          }}
+          className="flex h-11 items-center justify-center gap-1.5 self-center border-0 bg-transparent text-sm font-medium text-sourdine hover:text-encre disabled:opacity-60">
+          <IconePartage taille={16} />
+          {sauvegarde ? "Préparation…" : "Sauvegarder tout le livret (.json)"}
+        </button>
+      )}
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 flex justify-end px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <Link to="/recettes/nouvelle"
