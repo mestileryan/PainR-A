@@ -194,10 +194,12 @@ export default function EditeurContenu({ lignes, onChange }: { lignes: Lignes; o
           <p className="m-0 text-sm leading-snug text-sourdine">
             Sert à calculer les quantités à partir d'un poids voulu. Il peut ne pas compter tous les ingrédients.
           </p>
-          {somme > 0 && nombre(somme, 1) !== lignes.total.trim() && (
+          {/* Toujours proposé dès qu'un ingrédient est pesé en g ou kg, même si le total y est déjà égal. */}
+          {somme > 0 && (
             <button type="button" onClick={() => onChange({ ...lignes, total: nombre(somme, 1) })}
               className="flex min-h-11 items-center gap-1.5 self-start border-0 bg-transparent p-0 text-left text-sm font-semibold text-seigle">
-              Somme des ingrédients en grammes : {nombre(somme, 1)} g · Utiliser
+              Somme des ingrédients en g, kg ou sans unité : {nombre(somme, 1)} g · Utiliser
+              {nombre(somme, 1) === lignes.total.trim() && <span className="font-normal text-sourdine">(déjà utilisée)</span>}
             </button>
           )}
         </div>

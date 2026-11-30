@@ -70,12 +70,13 @@ export function quantiteSaisie(ingredient: Ingredient): string {
   return (enDecimal(unite) ? null : enFraction(quantite)) ?? nombre(quantite, 6)
 }
 
-// Somme des ingrédients pesés en g ou kg, en grammes (aide au calcul du poids total).
+// Somme des ingrédients pesés, en grammes (aide au calcul du poids total).
+// Une quantité sans unité compte comme des grammes : c'est l'usage courant en boulangerie.
 export function sommeGrammes(ingredients: Ingredient[]): number {
   return ingredients.reduce((somme, i) => {
     if (typeof i.quantite !== "number") return somme
     const unite = (i.unite ?? "").trim().toLowerCase()
-    if (unite === "g") return somme + i.quantite
+    if (unite === "g" || unite === "") return somme + i.quantite
     if (unite === "kg") return somme + i.quantite * 1000
     return somme
   }, 0)
