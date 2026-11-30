@@ -41,7 +41,15 @@ function verifierListe(valeur, cle, libelle) {
 const verifierIngredients = (valeur) => verifierListe(valeur, "nom", "Ingrédient")
 const verifierEtapes = (valeur) => verifierListe(valeur, "texte", "Étape")
 
-// POST /api/painrd/recettes { nom, ingredients, etapes }
+// Poids total en grammes (facultatif) : absent ou vide = 0.
+function lireTotal(valeur) {
+  if (valeur === undefined || valeur === null || valeur === "") return 0
+  const total = Number(valeur)
+  if (!isFinite(total) || total < 0) throw new BadRequestError("Le poids total doit être un nombre positif.")
+  return total
+}
+
+// POST /api/painrd/recettes { nom, ingredients, etapes, total }
 // Crée la recette et sa version 1 d'un seul tenant.
 function creerRecette(e) {
   const body = e.requestInfo().body
@@ -49,6 +57,7 @@ function creerRecette(e) {
   if (!nom) throw new BadRequestError("Le nom de la recette est obligatoire.")
   const ingredients = verifierIngredients(body.ingredients || [])
   const etapes = verifierEtapes(body.etapes || [])
+  const total = lireTotal(body.total)
 
   let resultat = null
   e.app.runInTransaction((tx) => {
@@ -61,6 +70,7 @@ function creerRecette(e) {
     version.set("numero", 1)
     version.set("ingredients", ingredients)
     version.set("etapes", etapes)
+    version.set("total", total)
     tx.save(version)
 
     recette.set("version_courante", version.id)
@@ -81,6 +91,7 @@ function corrigerRecette(e) {
   if (!nom) throw new BadRequestError("Le nom de la recette est obligatoire.")
   const ingredients = verifierIngredients(body.ingredients || [])
   const etapes = verifierEtapes(body.etapes || [])
+  const total = lireTotal(body.total)
 
   let resultat = null
   e.app.runInTransaction((tx) => {
@@ -92,6 +103,7 @@ function corrigerRecette(e) {
 
     version.set("ingredients", ingredients)
     version.set("etapes", etapes)
+    version.set("total", total)
     version.set("corrigee_le", new DateTime())
     tx.save(version)
 
@@ -125,6 +137,7 @@ function validerEssai(e) {
     version.set("numero", numero)
     version.set("ingredients", lireJson(essai, "ingredients"))
     version.set("etapes", lireJson(essai, "etapes"))
+    version.set("total", essai.getFloat("total"))
     tx.save(version)
 
     essai.set("statut", "valide")
@@ -182,6 +195,8 @@ function avantCreationEssai(e) {
   essai.set("numero", e.app.countRecords("essais", $dbx.hashExp({ recette: recetteId })) + 1)
 
   const ingredients = lireJson(essai, "ingredients")
+  // Sans contenu fourni, l'essai reprend celui de sa version de départ, poids total compris.
+  if (ingredients === null) essai.set("total", base.getFloat("total"))
   essai.set("ingredients", ingredients === null ? lireJson(base, "ingredients") : verifierIngredients(ingredients))
   const etapes = lireJson(essai, "etapes")
   essai.set("etapes", etapes === null ? lireJson(base, "etapes") : verifierEtapes(etapes))

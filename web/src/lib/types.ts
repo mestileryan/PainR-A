@@ -18,6 +18,8 @@ export interface Version extends RecordModel {
   created: string
   // Renseignée quand la version a été corrigée sur place (sans nouvelle version).
   corrigee_le: string
+  // Poids total en grammes, saisi à la main (0 = non renseigné).
+  total: number
 }
 
 export interface Recette extends RecordModel {
@@ -42,6 +44,7 @@ export interface Essai extends RecordModel {
   raison_refus: string
   date_decision: string
   version_creee: string
+  total: number
   created: string
   expand?: { recette?: Recette; version_base?: Version; version_creee?: Version }
 }

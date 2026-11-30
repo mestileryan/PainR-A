@@ -1,9 +1,13 @@
-import { quantiteTexte, sansAccents } from "./format"
+import { nombre, quantiteTexte, sansAccents } from "./format"
+
+// « 1620 g » ; « — » quand le poids total n'est pas renseigné.
+export const texteTotal = (total: number) => (total > 0 ? `${nombre(total, 1)} g` : "—")
 import type { Etape, Ingredient } from "./types"
 
 interface Contenu {
   ingredients: Ingredient[] | null
   etapes: Etape[] | null
+  total?: number | null
 }
 
 export type Difference =
@@ -13,6 +17,7 @@ export type Difference =
   | { type: "etape-modifiee"; numero: number; avant: string; apres: string }
   | { type: "etape-ajoutee"; numero: number; apres: string }
   | { type: "etape-retiree"; numero: number; avant: string }
+  | { type: "total"; avant: number; apres: number }
 
 // Ce qui change entre deux contenus. Les ingrédients sont rapprochés par leur nom
 // (sans tenir compte des accents ni de la casse), les étapes par leur position.
@@ -48,6 +53,10 @@ export function differences(avant: Contenu, apres: Contenu): Difference[] {
   for (let i = communes; i < etapesApres.length; i++) liste.push({ type: "etape-ajoutee", numero: i + 1, apres: etapesApres[i].texte })
   for (let i = communes; i < etapesAvant.length; i++) liste.push({ type: "etape-retiree", numero: i + 1, avant: etapesAvant[i].texte })
 
+  const totalAvant = avant.total ?? 0
+  const totalApres = apres.total ?? 0
+  if (Math.abs(totalAvant - totalApres) > 1e-9) liste.push({ type: "total", avant: totalAvant, apres: totalApres })
+
   return liste
 }
 
@@ -61,6 +70,7 @@ export function resumerDifferences(avant: Contenu, apres: Contenu): string[] {
       case "etape-modifiee": return `Étape ${d.numero} modifiée`
       case "etape-ajoutee": return `+ Étape ${d.numero}`
       case "etape-retiree": return `− Étape ${d.numero}`
+      case "total": return `Poids total ${texteTotal(d.avant)} → ${texteTotal(d.apres)}`
     }
   })
 }

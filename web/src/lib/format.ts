@@ -70,6 +70,17 @@ export function quantiteSaisie(ingredient: Ingredient): string {
   return (enDecimal(unite) ? null : enFraction(quantite)) ?? nombre(quantite, 6)
 }
 
+// Somme des ingrédients pesés en g ou kg, en grammes (aide au calcul du poids total).
+export function sommeGrammes(ingredients: Ingredient[]): number {
+  return ingredients.reduce((somme, i) => {
+    if (typeof i.quantite !== "number") return somme
+    const unite = (i.unite ?? "").trim().toLowerCase()
+    if (unite === "g") return somme + i.quantite
+    if (unite === "kg") return somme + i.quantite * 1000
+    return somme
+  }, 0)
+}
+
 // Coefficient lu dans l'adresse (?coef=1.5) ou saisi : « 1,5 » et « 1.5 » sont acceptés.
 export function lireCoefficient(saisie: string | null): number | null {
   if (!saisie) return null

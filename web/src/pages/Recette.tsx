@@ -174,7 +174,7 @@ export default function Recette() {
 
       <section className="flex flex-col gap-2.5">
         <TitreSection aside={coefficient !== 1 ? `quantités ×${nombre(coefficient)}` : undefined}>Ingrédients</TitreSection>
-        {ingredients.length > 0 && <ChoixCoefficient valeur={coefficient} onChange={changerCoefficient} />}
+        {ingredients.length > 0 && <ChoixCoefficient valeur={coefficient} onChange={changerCoefficient} total={version?.total ?? 0} />}
         {ingredients.length === 0 ? (
           <p className="m-0 text-[15px] text-sourdine">Aucun ingrédient.</p>
         ) : (

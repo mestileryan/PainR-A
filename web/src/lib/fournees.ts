@@ -20,9 +20,9 @@ export async function demarrerFournee(
 }
 
 // Contenu suivi par la fournée : celui de l'essai testé, sinon celui de la version.
-export function contenuFournee(f: Fournee): { ingredients: Ingredient[]; etapes: Etape[] } {
+export function contenuFournee(f: Fournee): { ingredients: Ingredient[]; etapes: Etape[]; total: number } {
   const source = f.expand?.essai ?? f.expand?.version
-  return { ingredients: source?.ingredients ?? [], etapes: source?.etapes ?? [] }
+  return { ingredients: source?.ingredients ?? [], etapes: source?.etapes ?? [], total: source?.total ?? 0 }
 }
 
 export const coefficientFournee = (f: Fournee) => (f.coefficient > 0 ? f.coefficient : 1)

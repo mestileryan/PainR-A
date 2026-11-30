@@ -154,6 +154,21 @@ const finie = await api("PATCH", `/api/collections/fournees/records/${fc.data.id
 ok(finie.status === 200 && finie.data.en_cours === false && finie.data.photos.length === 1, "fournée terminée, photo ajoutée")
 ok((await api("PATCH", `/api/collections/fournees/records/${fc.data.id}`, { token: T, body: { version: "" } })).status >= 400, "rattachement d'une fournée non modifiable")
 
+// Poids total : création, essai (copié ou changé), validation, correction
+const rt = await api("POST", "/api/painrd/recettes", { token: T, body: { nom: "Brioche", ingredients: [{ nom: "Farine", quantite: 500, unite: "g" }], etapes: [], total: 1620 } })
+const briocheV1 = (await api("GET", `/api/collections/recettes/records/${rt.data.recette}?expand=version_courante`, { token: T })).data.expand.version_courante
+ok(rt.status === 201 && briocheV1.total === 1620, "poids total enregistré à la création")
+ok((await api("POST", "/api/painrd/recettes", { token: T, body: { nom: "X", total: -5 } })).status === 400, "poids total négatif refusé")
+const essaiCopie = (await api("POST", "/api/collections/essais/records", { token: T, body: { recette: rt.data.recette, version_base: briocheV1.id, titre: "Copie" } })).data
+ok(essaiCopie.total === 1620, "essai sans contenu : reprend le poids total")
+await api("PATCH", `/api/collections/essais/records/${essaiCopie.id}`, { token: T, body: { total: 1700 } })
+const valide = await api("POST", `/api/painrd/essais/${essaiCopie.id}/valider`, { token: T })
+const briocheV2 = (await api("GET", `/api/collections/versions/records/${valide.data.version}`, { token: T })).data
+ok(briocheV2.total === 1700, "validation : la version 2 prend le poids total de l'essai")
+await api("POST", `/api/painrd/recettes/${rt.data.recette}/corriger`, { token: T, body: { nom: "Brioche", ingredients: [{ nom: "Farine", quantite: 500, unite: "g" }], etapes: [], total: 0 } })
+ok((await api("GET", `/api/collections/versions/records/${valide.data.version}`, { token: T })).data.total === 0, "correction : poids total retiré")
+await api("DELETE", `/api/collections/recettes/records/${rt.data.recette}`, { token: T })
+
 ok((await api("DELETE", `/api/collections/recettes/records/${recetteId}`, { token: T })).status === 204, "supprimer la recette")
 for (const c of ["versions", "essais", "fournees"]) {
   const n = (await api("GET", `/api/collections/${c}/records`, { token: T })).data.totalItems

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react"
-import { lireQuantite, quantiteSaisie, sansAccents } from "../lib/format"
+import { lireQuantite, nombre, quantiteSaisie, sansAccents, sommeGrammes } from "../lib/format"
 import { memeNom, problemesReferences, renommerReferences } from "../lib/references"
 import type { Etape, Ingredient } from "../lib/types"
 import EditeurEtape from "./EditeurEtape"
@@ -24,6 +24,8 @@ export interface LigneEtape {
 export interface Lignes {
   ingredients: LigneIngredient[]
   etapes: LigneEtape[]
+  // Poids total en grammes, tel que saisi (vide = non renseigné).
+  total: string
 }
 
 let compteur = 0
@@ -35,14 +37,22 @@ export const nouvelIngredient = (i?: Ingredient): LigneIngredient => ({
 })
 export const nouvelleEtape = (e?: Etape): LigneEtape => ({ cle: ++compteur, texte: e?.texte ?? "" })
 
-export function lignesDepuis(contenu?: { ingredients: Ingredient[] | null; etapes: Etape[] | null }): Lignes {
+export function lignesDepuis(contenu?: { ingredients: Ingredient[] | null; etapes: Etape[] | null; total?: number }): Lignes {
   const ingredients = contenu?.ingredients?.length ? contenu.ingredients.map(nouvelIngredient) : [nouvelIngredient(), nouvelIngredient(), nouvelIngredient()]
   const etapes = contenu?.etapes?.length ? contenu.etapes.map(nouvelleEtape) : [nouvelleEtape(), nouvelleEtape()]
-  return { ingredients, etapes }
+  const total = contenu?.total && contenu.total > 0 ? nombre(contenu.total, 1) : ""
+  return { ingredients, etapes, total }
+}
+
+// Poids total saisi : nombre positif en grammes, 0 si vide ; null si illisible.
+function lireTotal(saisie: string): number | null {
+  if (!saisie.trim()) return 0
+  const valeur = lireQuantite(saisie)
+  return typeof valeur === "number" && valeur > 0 ? valeur : null
 }
 
 // Les lignes vides sont ignorées.
-export function contenuDepuis(lignes: Lignes): { ingredients: Ingredient[]; etapes: Etape[] } {
+export function contenuDepuis(lignes: Lignes): { ingredients: Ingredient[]; etapes: Etape[]; total: number } {
   const ingredients = lignes.ingredients
     .filter((l) => l.nom.trim())
     .map((l) => {
@@ -53,7 +63,7 @@ export function contenuDepuis(lignes: Lignes): { ingredients: Ingredient[]; etap
       return ingredient
     })
   const etapes = lignes.etapes.filter((l) => l.texte.trim()).map((l) => ({ texte: l.texte.trim() }))
-  return { ingredients, etapes }
+  return { ingredients, etapes, total: lireTotal(lignes.total) ?? 0 }
 }
 
 const classeBoutonAjout =
@@ -65,6 +75,7 @@ const classeBoutonRetrait =
 
 // Problème bloquant avant l'enregistrement : ingrédients en double ou référence introuvable.
 export function verifierLignes(lignes: Lignes): string | null {
+  if (lireTotal(lignes.total) === null) return "Le poids total doit être un nombre de grammes (par exemple 1620)."
   const { ingredients, etapes } = contenuDepuis(lignes)
   const vus = new Set<string>()
   for (const i of ingredients) {
@@ -81,6 +92,7 @@ export default function EditeurContenu({ lignes, onChange }: { lignes: Lignes; o
   const idBase = useId()
   const [aFocaliser, setAFocaliser] = useState<string | null>(null)
   const ingredientsCites = useMemo(() => contenuDepuis(lignes).ingredients, [lignes])
+  const somme = useMemo(() => sommeGrammes(ingredientsCites), [ingredientsCites])
   const idIngredient = (cle: number) => `${idBase}-ingredient-${cle}`
   const idEtape = (cle: number) => `${idBase}-etape-${cle}`
 
@@ -113,7 +125,7 @@ export default function EditeurContenu({ lignes, onChange }: { lignes: Lignes; o
         etapes = etapes.map((e) => ({ ...e, texte: renommerReferences(e.texte, ancien, valeur.trim()) }))
       }
     }
-    onChange({ ingredients: lignes.ingredients.map((l) => (l.cle === cle ? { ...l, [champ]: valeur } : l)), etapes })
+    onChange({ ...lignes, ingredients: lignes.ingredients.map((l) => (l.cle === cle ? { ...l, [champ]: valeur } : l)), etapes })
   }
 
   // Déplace une étape d'un cran (sens -1 : vers le haut) ; le curseur la suit.
@@ -168,6 +180,27 @@ export default function EditeurContenu({ lignes, onChange }: { lignes: Lignes; o
         <button type="button" className={classeBoutonAjout} onClick={ajouterIngredient}>
           <IconePlus /> Ajouter un ingrédient
         </button>
+
+        <div className="flex flex-col gap-1.5 rounded-2xl border border-trait bg-carte p-3.5">
+          <label htmlFor={`${idBase}-total`} className="text-sm font-medium text-encre">
+            Poids total <span className="font-normal text-sourdine">(facultatif)</span>
+          </label>
+          <div className="flex items-center gap-2">
+            <input id={`${idBase}-total`} inputMode="decimal" value={lignes.total} placeholder="1620"
+              onChange={(e) => onChange({ ...lignes, total: e.target.value })}
+              className={`${classeChamp} w-28! font-mono`} />
+            <span className="text-[15px] text-sourdine">g</span>
+          </div>
+          <p className="m-0 text-sm leading-snug text-sourdine">
+            Sert à calculer les quantités à partir d'un poids voulu. Il peut ne pas compter tous les ingrédients.
+          </p>
+          {somme > 0 && nombre(somme, 1) !== lignes.total.trim() && (
+            <button type="button" onClick={() => onChange({ ...lignes, total: nombre(somme, 1) })}
+              className="flex min-h-11 items-center gap-1.5 self-start border-0 bg-transparent p-0 text-left text-sm font-semibold text-seigle">
+              Somme des ingrédients en grammes : {nombre(somme, 1)} g · Utiliser
+            </button>
+          )}
+        </div>
       </section>
 
       <section className="flex flex-col gap-2.5">

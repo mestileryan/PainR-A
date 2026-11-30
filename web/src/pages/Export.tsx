@@ -36,7 +36,8 @@ export default function Export() {
 
   const ingredients = version.ingredients ?? []
   const etapes = version.etapes ?? []
-  const fiche = { nom: recette.nom, numero: version.numero, ingredients, etapes, coefficient }
+  const total = ingredients.length > 0 ? version.total ?? 0 : 0
+  const fiche = { nom: recette.nom, numero: version.numero, ingredients, etapes, coefficient, total }
   const changerCoefficient = (valeur: number) =>
     setParametres((p) => {
       if (valeur === 1) p.delete("coef")
@@ -66,7 +67,7 @@ export default function Export() {
         <h1 className="m-0 font-titre text-[30px] leading-tight font-bold">Exporter</h1>
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-sourdine">Quantités</span>
-          <ChoixCoefficient valeur={coefficient} onChange={changerCoefficient} />
+          <ChoixCoefficient valeur={coefficient} onChange={changerCoefficient} total={total} />
         </div>
         <div className="flex flex-col gap-2">
           <button type="button" onClick={() => window.print()} className={classeBoutonPrincipal}>
@@ -104,6 +105,12 @@ export default function Export() {
               </li>
             ))}
           </ul>
+          {total > 0 && (
+            <p className="m-0 flex justify-between gap-3 border-t border-trait pt-2 font-medium">
+              <span>Poids total</span>
+              <span className="font-mono">{nombre(total * coefficient, 1)} g</span>
+            </p>
+          )}
         </section>
         <section className="flex flex-col gap-2">
           <h3 className="m-0 font-titre text-lg font-semibold">Étapes</h3>

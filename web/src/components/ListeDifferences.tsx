@@ -1,4 +1,4 @@
-import type { Difference } from "../lib/differences"
+import { texteTotal, type Difference } from "../lib/differences"
 import type { Ingredient } from "../lib/types"
 import TexteEtape from "./TexteEtape"
 
@@ -63,6 +63,17 @@ function Ligne({ d, avant, apres }: { d: Difference; avant: Ingredient[]; apres:
         <>
           <span className="text-sm font-semibold text-sourdine">Étape {String(d.numero).padStart(2, "0")} retirée</span>
           <span className={`text-[15px] leading-snug ${classeAvant}`}><TexteEtape texte={d.avant} ingredients={avant} /></span>
+        </>
+      )
+    case "total":
+      return (
+        <>
+          <span className="text-sm font-semibold text-sourdine">Poids total</span>
+          <span className="flex flex-wrap items-center gap-2.5 font-mono text-base">
+            <span className={classeAvant}>{texteTotal(d.avant)}</span>
+            <Fleche />
+            <span className={classeApres}>{texteTotal(d.apres)}</span>
+          </span>
         </>
       )
   }

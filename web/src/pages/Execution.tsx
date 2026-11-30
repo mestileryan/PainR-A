@@ -122,7 +122,7 @@ export default function Execution() {
 
   const recette = fournee.expand?.recette
   const essai = fournee.expand?.essai
-  const { ingredients, etapes } = contenuFournee(fournee)
+  const { ingredients, etapes, total: poidsTotal } = contenuFournee(fournee)
   const coefficient = coefficientFournee(fournee)
   const faites = new Set(fournee.etapes_faites ?? [])
   const { courante, faites: nbFaites, total } = progression(fournee)
@@ -239,7 +239,7 @@ export default function Execution() {
         <span className="text-sm font-medium text-sourdine">
           Quantités{coefficient !== 1 && <span className="font-mono text-seigle"> ×{nombre(coefficient)}</span>}
         </span>
-        <ChoixCoefficient valeur={coefficient} onChange={changerCoefficient} />
+        <ChoixCoefficient valeur={coefficient} onChange={changerCoefficient} total={ingredients.length > 0 ? poidsTotal : 0} />
       </div>
 
       <div className="flex flex-col gap-2" aria-live="polite">

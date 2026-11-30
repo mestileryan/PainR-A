@@ -22,10 +22,11 @@ interface Fiche {
   ingredients: Ingredient[]
   etapes: Etape[]
   coefficient: number
+  total?: number
 }
 
 // La recette en texte : Markdown pour un fichier, texte simple pour un partage (messagerie, mail).
-export function ficheEnTexte({ nom, numero, ingredients, etapes, coefficient }: Fiche, markdown: boolean): string {
+export function ficheEnTexte({ nom, numero, ingredients, etapes, coefficient, total = 0 }: Fiche, markdown: boolean): string {
   const titre = (t: string, niveau: 1 | 2) => (markdown ? `${"#".repeat(niveau)} ${t}` : niveau === 1 ? t.toUpperCase() : t)
   const lignes = [
     titre(nom, 1),
@@ -37,6 +38,7 @@ export function ficheEnTexte({ nom, numero, ingredients, etapes, coefficient }: 
       const quantite = quantiteTexte(i, coefficient)
       return `- ${i.nom}${quantite ? ` : ${quantite}` : ""}`
     }),
+    ...(total > 0 && ingredients.length > 0 ? ["", `Poids total : ${nombre(total * coefficient, 1)} g`] : []),
     "",
     titre("Étapes", 2),
     ...etapes.map((e, i) => `${i + 1}. ${etapeEnTexte(e.texte, ingredients, coefficient)}`),
