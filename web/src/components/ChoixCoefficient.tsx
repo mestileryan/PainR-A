@@ -62,8 +62,8 @@ export default function ChoixCoefficient({ valeur, onChange, total = 0 }: Props)
         </label>
       </div>
       {total > 0 && (
-        <div className="flex items-center gap-1.5 text-[15px] text-sourdine">
-          <label htmlFor={`${id}-total`}>Poids total</label>
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[15px] text-sourdine">
+          <label htmlFor={`${id}-total`}>Poids total voulu pour la recette</label>
           <input id={`${id}-total`} inputMode="decimal" value={saisieTotal}
             onChange={(e) => {
               setSaisieTotal(e.target.value)

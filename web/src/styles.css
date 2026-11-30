@@ -36,6 +36,15 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Tailwind 4 laisse le curseur flèche sur les boutons : on remet la main partout. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="option"],
+summary,
+label:has(> input[type="file"]) {
+  cursor: pointer;
+}
+
 /* À l'impression : fond blanc, et rien que la fiche. */
 @media print {
   body {
